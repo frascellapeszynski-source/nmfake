@@ -5,8 +5,21 @@ on:
   workflow_dispatch:
 
 jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 环境探测
+        run: |
+          echo "runner ok"
+          uname -a
+          ls -la
+          echo "--- .github ---"
+          find .github -type f 2>/dev/null
+
   build:
-    # macOS runner 自带 Xcode 的 clang，能正确产出 arm64e（Linux 的 clang/LLD 做不到）
+    needs: probe
+    # macOS runner 自带 Xcode clang，能正确产出 arm64e
     runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
@@ -26,12 +39,12 @@ jobs:
           export THEOS=$HOME/theos
           export PATH=$THEOS/bin:$PATH
           make clean || true
-          make package FINALPACKAGE=1 V=1
+          make package FINALPACKAGE=1
 
-      - name: 显示架构（验证 arm64e）
+      - name: 显示架构
         run: |
-          find packages -name "*.deb" -exec dpkg-deb -c {} \;
-          ls -lh packages/
+          ls -lh packages/ || true
+          find . -name "*.dylib" -exec file {} \; 2>/dev/null | head
 
       - name: 上传 deb
         uses: actions/upload-artifact@v4

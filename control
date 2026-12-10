@@ -1,9 +1,0 @@
-Package: com.lcs.nmfake
-Name: NMFake
-Version: 0.1.0
-Architecture: iphoneos-arm64
-Description: 设备指纹伪装（机型/系统版本/IDFA/IDFV/运营商/UA 随机化），带桌面 App 界面
-Maintainer: Little Code Sauce
-Author: Little Code Sauce
-Section: Tweaks
-Depends: mobilesubstrate | ellekit
