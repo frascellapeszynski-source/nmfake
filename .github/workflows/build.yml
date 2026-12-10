@@ -1,0 +1,41 @@
+name: build-deb
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    # macOS runner 自带 Xcode 的 clang，能正确产出 arm64e（Linux 的 clang/LLD 做不到）
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Theos
+        run: |
+          git clone --recursive --depth 1 https://github.com/theos/theos.git $HOME/theos
+          mkdir -p $HOME/theos/sdks
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git /tmp/sdks
+          cd /tmp/sdks
+          git sparse-checkout set iPhoneOS16.5.sdk
+          cp -r /tmp/sdks/iPhoneOS16.5.sdk $HOME/theos/sdks/
+          ls $HOME/theos/sdks/
+
+      - name: 编译
+        run: |
+          export THEOS=$HOME/theos
+          export PATH=$THEOS/bin:$PATH
+          make clean || true
+          make package FINALPACKAGE=1 V=1
+
+      - name: 显示架构（验证 arm64e）
+        run: |
+          find packages -name "*.deb" -exec dpkg-deb -c {} \;
+          ls -lh packages/
+
+      - name: 上传 deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: NMFake-deb
+          path: packages/*.deb
+          retention-days: 30
