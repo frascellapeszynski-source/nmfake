@@ -23,13 +23,19 @@ workflows:
       - name: Build deb
         script: |
           set -e
+          echo "CM_BUILD_DIR=$CM_BUILD_DIR"
+          cd "$CM_BUILD_DIR"
+          pwd
+          ls -la
           export THEOS=$HOME/theos
           export PATH=$THEOS/bin:$PATH
           make clean || true
-          make package FINALPACKAGE=1
+          make package FINALPACKAGE=1 V=1
 
       - name: Verify arm64e
         script: |
+          set -e
+          cd "$CM_BUILD_DIR"
           ls -lh packages/ || true
           for f in $(find . -name "*.dylib" 2>/dev/null); do
             echo "== $f =="
@@ -42,6 +48,7 @@ workflows:
           done
 
     artifacts:
+      - $CM_BUILD_DIR/packages/*.deb
       - packages/*.deb
 
     publishing:
