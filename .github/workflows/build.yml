@@ -20,7 +20,7 @@ jobs:
   build:
     needs: probe
     # macOS runner 自带 Xcode clang，能正确产出 arm64e
-    runs-on: macos-14
+    runs-on: macos-13
     steps:
       - uses: actions/checkout@v4
 
