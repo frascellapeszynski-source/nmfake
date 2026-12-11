@@ -8,9 +8,13 @@ workflows:
       vars:
         THEOS: $HOME/theos
     scripts:
-      - name: Install Theos and iOS SDK
+      - name: Install Theos, SDK and ldid
         script: |
           set -e
+          # ldid：Theos 在 macOS 上用它对二进制做伪签名，runner 默认没有
+          brew install ldid 2>/dev/null || true
+          which ldid || ls -l /opt/homebrew/bin/ldid || echo "ldid missing"
+
           git clone --recursive --depth 1 https://github.com/theos/theos.git $HOME/theos
           mkdir -p $HOME/theos/sdks
           git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git /tmp/sdks
@@ -23,14 +27,15 @@ workflows:
       - name: Build deb
         script: |
           set -e
-          echo "CM_BUILD_DIR=$CM_BUILD_DIR"
+          export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+          echo "ldid => $(which ldid || echo MISSING)"
           cd "$CM_BUILD_DIR"
           pwd
           ls -la
           export THEOS=$HOME/theos
-          export PATH=$THEOS/bin:$PATH
+          export PATH="$THEOS/bin:$PATH"
           make clean || true
-          make package FINALPACKAGE=1 V=1
+          make package FINALPACKAGE=1
 
       - name: Verify arm64e
         script: |
