@@ -15,6 +15,7 @@
 #import <objc/runtime.h>
 #import <objc/message.h>
 #include <dlfcn.h>
+#include <mach-o/dyld.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <sys/sysctl.h>
@@ -114,25 +115,10 @@ static BOOL nameIsInjected(const char *name) {
     return %orig;
 }
 
-// ---------------- 2. dylib 列表检测 ----------------
-// 记录被隐藏的索引，重映射后续索引
-static uint32_t g_hiddenCount = 0;
-
-%hookf(uint32_t, _dyld_image_count) {
-    uint32_t real = %orig;
-    return real > g_hiddenCount ? real - g_hiddenCount : real;
-}
-
+// ---------------- 2. dylib 列表检测（简化版：只隐藏名字，不改计数） ----------------
 %hookf(const char *, _dyld_get_image_name, uint32_t index) {
-    uint32_t real = %orig(index);
-    if (nameIsInjected(real)) {
-        g_hiddenCount++;
-        // 尝试往后找第一个干净的
-        uint32_t n = %orig(_dyld_image_count);
-        for (uint32_t i = index + 1; i < n; i++) {
-            const char *cand = %orig(i);
-            if (!nameIsInjected(cand)) return cand;
-        }
+    const char *real = %orig(index);
+    if (real && nameIsInjected(real)) {
         return "/usr/lib/libSystem.B.dylib";
     }
     return real;
