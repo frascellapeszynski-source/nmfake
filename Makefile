@@ -22,11 +22,12 @@ NMFake_FRAMEWORKS = UIKit Foundation AdSupport CoreTelephony WebKit
 
 include $(THEOS_MAKE_PATH)/tweak.mk
 
-# ---------------- Tweak: RASP 绕过 ----------------
+# ---------------- Tweak: RASP 绕过 + 指纹伪装（合并版） ----------------
+# 合并原因：ElleKit 只加载最早装的那个 dylib，所以把指纹 hook 塞进 AntiRASP
 TWEAK_NAME = AntiRASP
-AntiRASP_FILES = AntiRASP.x
+AntiRASP_FILES = AntiRASP.x TweakHooks.x
 AntiRASP_CFLAGS = -fobjc-arc
-AntiRASP_FRAMEWORKS = UIKit Foundation
+AntiRASP_FRAMEWORKS = UIKit Foundation AdSupport CoreTelephony WebKit
 
 include $(THEOS_MAKE_PATH)/tweak.mk
 
