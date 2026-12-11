@@ -217,17 +217,10 @@ static NSString *fakeMac(void) {
 %end
 
 // ---------------- 初始化（必须放在所有 %hook 之后） ----------------
+// 注意：构造函数里只做最轻的事，不调用 cfg()/enabled()，
+// 避免读配置时崩溃导致整个 tweak 加载失败。
 %ctor {
     %init;                // 注册全部 %hook / %hookf
-    if (enabled()) {
-        MSHookFunction((void *)uname, (void *)fake_uname, (void **)&orig_uname);
-    }
-    // 调试标记：能被加载就写文件，我 SSH 就能读到
-    NSString *mark = [NSString stringWithFormat:@"loaded %@  cfg=%@  model=%@  ver=%@\n",
-                      [[NSBundle mainBundle] bundleIdentifier],
-                      cfg().count ? @"yes" : @"EMPTY",
-                      cfg()[@"DeviceModel"] ?: @"nil",
-                      cfg()[@"SystemVersion"] ?: @"nil"];
-    [mark writeToFile:@"/var/mobile/Library/Preferences/com.lcs.nmfake.loaded"
-           atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    [@"loaded" writeToFile:@"/var/mobile/Library/Preferences/com.lcs.nmfake.loaded"
+                atomically:YES encoding:NSUTF8StringEncoding error:nil];
 }
