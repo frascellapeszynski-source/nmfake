@@ -222,4 +222,12 @@ static NSString *fakeMac(void) {
     if (enabled()) {
         MSHookFunction((void *)uname, (void *)fake_uname, (void **)&orig_uname);
     }
+    // 调试标记：能被加载就写文件，我 SSH 就能读到
+    NSString *mark = [NSString stringWithFormat:@"loaded %@  cfg=%@  model=%@  ver=%@\n",
+                      [[NSBundle mainBundle] bundleIdentifier],
+                      cfg().count ? @"yes" : @"EMPTY",
+                      cfg()[@"DeviceModel"] ?: @"nil",
+                      cfg()[@"SystemVersion"] ?: @"nil"];
+    [mark writeToFile:@"/var/mobile/Library/Preferences/com.lcs.nmfake.loaded"
+           atomically:YES encoding:NSUTF8StringEncoding error:nil];
 }
