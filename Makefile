@@ -14,11 +14,19 @@ NMFakeApp_CODESIGN_FLAGS = -Sapp.entitlements
 
 include $(THEOS_MAKE_PATH)/application.mk
 
-# ---------------- Tweak（注入 PayPal） ----------------
+# ---------------- Tweak（注入 PayPal：指纹伪装） ----------------
 TWEAK_NAME = NMFake
 NMFake_FILES = Tweak.x
 NMFake_CFLAGS = -fobjc-arc
 NMFake_FRAMEWORKS = UIKit Foundation AdSupport CoreTelephony WebKit
+
+include $(THEOS_MAKE_PATH)/tweak.mk
+
+# ---------------- Tweak（注入 PayPal：RASP 反越狱检测绕过） ----------------
+TWEAK_NAME = AntiRASP
+AntiRASP_FILES = AntiRASP.x
+AntiRASP_CFLAGS = -fobjc-arc
+AntiRASP_FRAMEWORKS = UIKit Foundation
 
 include $(THEOS_MAKE_PATH)/tweak.mk
 
