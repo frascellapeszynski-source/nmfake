@@ -166,5 +166,6 @@ static BOOL nameIsInjected(const char *name) {
 
 // ---------------- 初始化 ----------------
 %ctor {
+    %init;   // ← 关键：注册所有 %hook / %hookf
     NSLog(@"[AntiRASP] loaded into %@", [[NSBundle mainBundle] bundleIdentifier]);
 }

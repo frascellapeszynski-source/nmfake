@@ -147,11 +147,6 @@ int fake_uname(struct utsname *buf) {
     }
     return r;
 }
-%ctor {
-    if (enabled()) {
-        MSHookFunction((void *)uname, (void *)fake_uname, (void **)&orig_uname);
-    }
-}
 
 // ---------------- sysctl hw.machine / hw.model ----------------
 %hookf(int, sysctlbyname, const char *name, void *oldp, size_t *oldlenp,
@@ -220,3 +215,11 @@ static NSString *fakeMac(void) {
     return S(@"UserAgent", %orig);
 }
 %end
+
+// ---------------- 初始化（必须放在所有 %hook 之后） ----------------
+%ctor {
+    %init;                // 注册全部 %hook / %hookf
+    if (enabled()) {
+        MSHookFunction((void *)uname, (void *)fake_uname, (void **)&orig_uname);
+    }
+}
